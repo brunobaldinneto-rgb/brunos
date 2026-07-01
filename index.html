@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>METANET OS // Digital Citizenship & Cyber Defense Grid</title>
+    <style>
+        :root {
+            --bg-dark: #030308;
+            --bg-surface: #0a0a16;
+            --bg-panel: #111126;
+            --border-glow: rgba(0, 240, 255, 0.2);
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff007f;
+            --matrix-green: #39ff14;
+            --warning-amber: #ffb700;
+            --text-main: #f0f0f8;
+            --text-muted: #7a7a9a;
+            --font-tech: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 0, 127, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 240, 255, 0.08) 0px, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.005) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.005) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+        }
+
+        /* --- LAYOUT E ESTRUTURA --- */
+        .cyber-hud {
+            grid-area: header;
+            background: rgba(10, 10, 22, 0.9);
+            border-bottom: 2px solid var(--neon-blue);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 240, 255, 0.1);
+        }
+
+        .hud-title h1 {
+            font-size: 1.8rem;
+            color: var(--neon-blue);
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--neon-blue);
+            text-transform: uppercase;
+        }
+
+        .hud-title p {
+            font-family: var(--font-tech);
+            font-size: 0.75rem;
+            color: var(--neon-pink);
+        }
+
+        .system-status {
+            font-family: var(--font-tech);
+            font-size: 0.85rem;
+            text-align: right;
+            color: var(--matrix-green);
+        }
+
+        /* CONTAINER PRINCIPAL EM GRID */
+        .main-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: calc(100vh - 75px);
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* SIDEBAR DE NAVEGAÇÃO */
+        aside {
+            background: rgba(6, 6, 14, 0.8);
+            border-right: 1px solid var(--border-glow);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-category {
+            font-family: var(--font-tech);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin: 15px 0 5px 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-main);
+            padding: 14px 18px;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+        }
+
+        .menu-btn::before {
+            content: '//';
+            color: var(--text-muted);
+            font-family: var(--font-tech);
+        }
+
+        .menu-btn:hover {
+            background: rgba(0, 240, 255, 0.05);
+            border-color: rgba(0, 240, 255, 0.3);
+            color: var(--neon-blue);
+        }
+
+        .menu-btn.active {
+            background: var(--neon-blue);
+            color: #000;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+            font-weight: bold;
+        }
+
+        .menu-btn.active::before {
+            color: #000;
+        }
+
+        /* CONTAINER DE CONTEÚDO DISSOCIADO */
+        .content-body {
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .viewport-section {
+            display: none;
+            animation: renderFrame 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .viewport-section.active {
+            display: block;
+        }
+
+        @keyframes renderFrame {
+            from { opacity: 0; transform: scale(0.98) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* --- COMPONENTES VISUAIS (LAYOUT AVANÇADO) --- */
+        .section-header {
+            margin-bottom: 35px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 15px;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-main);
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .cyber-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            position: relative;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .cyber-card:hover {
+            border-color: var(--neon-blue);
+            transform: translateY(-2px);
+        }
+
+        .cyber-card.pink-wire { border-left: 4px solid var(--neon-pink); }
+        .cyber-card.blue-wire { border-left: 4px solid var(--neon-blue); }
+        .cyber-card.amber-wire { border-left: 4px solid var(--warning-amber); }
+
+        .cyber-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cyber-card p {
+            line-height: 1.6;
+            color: #c0c0d0;
+            font-size: 0.95rem;
+        }
+
+        /* COMPONENTE: GRÁFICO / INFOGRÁFICO SIMULADO */
+        .data-visualization {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px dashed var(--border-glow);
+            padding: 25px;
+            border-radius: 6px;
+            margin-top: 25px;
+        }
+
+        .data-visual-header {
+            font-family: var(--font-tech);
+            font-size: 0.8rem;
+            color: var(--neon-blue);
+            margin-bottom: 20px;
+        }
+
+        .bar-stat-group {
+            margin-bottom: 15px;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .bar-track {
+            background: #151530;
+            height: 12px;
+            border-radius: 3px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0; /* Controlado via JS ou inline */
+            transition: width 1s ease-in-out;
+        }
+
+        /* --- INTERFACE DO SIMULADOR (QUIZ) --- */
+        .sim-console {
+            background: #070714;
+            border: 1px solid var(--neon-pink);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(255,0,127,0.1);
+        }
+
+        .sim-prompt {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,0,127,0.2);
+        }
+
+        .sim-choices-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-row {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .choice-row:hover {
+            background: rgba(0, 240, 255, 0.05);
+            border-color: var(--neon-blue);
+            padding-left: 25px;
+        }
+
+        .diag-alert {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 6px;
+            display: none;
+            font-family: var(--font-tech);
+        }
+
+        /* --- INTERFACE DO TERMINAL TÁTICO --- */
+        .terminal-box {
+            background: #020205;
+            border: 1px solid var(--matrix-green);
+            border-radius: 6px;
+            padding: 30px;
+            font-family: var(--font-tech);
+            color: var(--matrix-green);
+            box-shadow: 0 0 25px rgba(57, 255, 20, 0.1);
+        }
+
+        .terminal-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .terminal-field {
+            background: #08080f;
+            border: 1px solid rgba(57, 255, 20, 0.4);
+            color: var(--matrix-green);
+            padding: 14px;
+            font-family: var(--font-tech);
+            outline: none;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        .terminal-field:focus {
+            border-color: var(--matrix-green);
+            box-shadow: 0 0 12px rgba(57, 255, 20, 0.3);
+        }
+
+        .terminal-btn {
+            background: transparent;
+            color: var(--matrix-green);
+            border: 1px solid var(--matrix-green);
+            padding: 15px 30px;
+            font-family: var(--font-tech);
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .terminal-btn:hover {
+            background: var(--matrix-green);
+            color: #000;
+            box-shadow: 0 0 20px var(--matrix-green);
+        }
+
+        .log-stream {
+            margin-top: 35px;
+            border-top: 2px solid var(--matrix-green);
+            padding-top: 25px;
+        }
+
+        /* --- RESPONSIVIDADE --- */
+        @media (max-width: 992px) {
+            .main-wrapper { grid-template-columns: 1fr; }
+            aside { border-right: none; border-bottom: 1px solid var(--border-glow); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cyber-hud">
+        <div class="hud-title">
+            <h1>METANET OS // v5.0</h1>
+            <p>> DIRECTIVE: DATA ETHICS AND DIGITAL ANTI-AGGRESSION HUB</p>
+        </div>
+        <div class="system-status">
+            SECURE LINK // LOCAL_STORAGE: ACTIVE<br>
+            <span id="live-clock">00:00:00</span>
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+        
+        <aside>
+            <div class="nav-category">CORE SYSTEM</div>
+            <button class="menu-btn active" onclick="navigate('core-citizenship')">Cidadania Digital</button>
+            <button class="menu-btn" onclick="navigate('cyberbullying-vectors')">Vulnerabilidades</button>
+            
+            <div class="nav-category">LEGAL & CODE</div>
+            <button class="menu-btn" onclick="navigate('legal-framework')">Estrutura de Leis</button>
+            
+            <div class="nav-category">INTERACTIVE MODULES</div>
+            <button class="menu-btn" onclick="navigate('sim-module')" onclick="initBars()">Simulador Tático</button>
+            <button class="menu-btn" onclick="navigate('log-terminal')">Central de Provas</button>
+        </aside>
+
+        <div class="content-body">
+
+            <div id="core-citizenship" class="viewport-section active">
+                <div class="section-header">
+                    <h2>01. Pilares da Cidadania Digital</h2>
+                    <p>Normativas de engajamento, direitos e éticas globais nas redes.</p>
+                </div>
+
+                <div class="grid-dashboard">
+                    <div class="cyber-card blue-wire">
+                        <h3>Identidade & Pegada</h3>
+                        <p>Cada nó de rede que você acessa armazena metadados de suas ações. Compreender a perenidade do rastro digital é vital para a preservação de sua privacidade a longo prazo.</p>
+                    </div>
+                    <div class="cyber-card blue-wire">
+                        <h3>Acessibilidade e Alfabetização</h3>
+                        <p>O cidadão digital pleno não apenas consome dados, ele desconstrói criticamente narrativas sintéticas, deepfakes e desinformações destinadas a polarizar a malha social.</p>
+                    </div>
+                    <div class="cyber-card blue-wire">
+                        <h3>Netiqueta Corporativa e Civil</h3>
+                        <p>As interações virtuais exigem os mesmos padrões de decoro adotados no mundo físico. A ilusão de distância mediada por telas não isenta o usuário de responsabilidades éticas.</p>
+                    </div>
+                </div>
+
+                <div class="data-visualization">
+                    <div class="data-visual-header">// MÉTRICAS DE COMPORTAMENTO EM CRANOS (DADOS ESTIMADOS SOBRE A REDE INTERNACIONAL)</div>
+                    <div class="bar-stat-group">
+                        <div class="bar-label"><span>Usuários conscientes sobre pegadas digitais</span><span>42%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="background: var(--neon-blue); width: 42%;"></div></div>
+                    </div>
+                    <div class="bar-stat-group">
+                        <div class="bar-label"><span>Capacidade média global de detectar Fake News</span><span>29%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="background: var(--neon-pink); width: 29%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="cyberbullying-vectors" class="viewport-section">
+                <div class="section-header">
+                    <h2>02. Vetores de Agressão Cibernética</h2>
+                    <p>Identificação e engenharia reversa de ataques psicológicos virtuais.</p>
+                </div>
+
+                <div class="grid-dashboard">
+                    <div class="cyber-card pink-wire">
+                        <h3>Assédio Persistente (Cyberstalking)</h3>
+                        <p>Monitoramento obsessivo, envio sistemático de ameaças e perseguição digital contínua através de perfis alternativos com o intuito de minar a estabilidade psicológica do alvo.</p>
+                    </div>
+                    <div class="cyber-card pink-wire">
+                        <h3>Doxxing e Exposição Coercitiva</h3>
+                        <p>Extração e publicação maliciosa de registros confidenciais (documentos pessoais, mídias privadas ou dados de geolocalização) com o objetivo de incitar linchamentos virtuais.</p>
+                    </div>
+                    <div class="cyber-card pink-wire">
+                        <h3>Masquerading (Falsa Identidade)</h3>
+                        <p>Criação de perfis fraudulentos utilizando fotos e nomes alheios para denegrir a reputação da vítima ou cometer fraudes em seu nome perante a rede de contatos.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="legal-framework" class="viewport-section">
+                <div class="section-header">
+                    <h2>03. Tipificação Penal e Resoluções Jurídicas</h2>
+                    <p>O fim da utopia do anonimato: consequências e sanções no ordenamento legal.</p>
+                </div>
+
+                <div class="grid-dashboard">
+                    <div class="cyber-card amber-wire">
+                        <h3>Lei nº 14.181 // Intimidação Sistemática</h3>
+                        <p>A legislação tipifica o bullying e o cyberbullying de maneira severa, inserindo penalidades explícitas no Código Penal e promovendo ações coercitivas contra agressores virtuais.</p>
+                    </div>
+                    <div class="cyber-card amber-wire">
+                        <h3>Injúria, Calúnia e Difamação Digital</h3>
+                        <p>A postagem de comentários abusivos ou imputações falsas de crimes configuram delitos contra a honra, gerando processos indenizatórios financeiros e penas de detenção restritivas.</p>
+                    </div>
+                    <div class="cyber-card amber-wire">
+                        <h3>Marco Civil da Internet (Lei 12.965)</h3>
+                        <p>Estabelece explicitamente a cadeia de custódia e a responsabilidade de provedores e redes de fornecer dados de conexão e IPs mediante ordem judicial para rastrear criminosos.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sim-module" class="viewport-section">
+                <div class="section-header">
+                    <h2>04. Simulador Tático de Resposta a Incidentes</h2>
+                    <p>Gerencie crises em cenários virtuais simulados e meça suas capacidades éticas de reação.</p>
+                </div>
+
+                <div class="sim-console">
+                    <div class="sim-prompt" id="sim-text-display">Carregando dados estruturais da simulação...</div>
+                    <div class="sim-choices-grid" id="sim-options-display"></div>
+                    
+                    <div class="diag-alert" id="sim-diagnostic"></div>
+                    
+                    <div style="margin-top: 25px; text-align: right;">
+                        <button class="terminal-btn" id="next-sim-btn" onclick="advanceSim()" style="display: none; border-color: var(--neon-pink); color: var(--neon-pink);">Avançar para o Próximo Nó ></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="log-terminal" class="viewport-section">
+                <div class="section-header">
+                    <h2>05. Central Analítica de Evidências Digitais</h2>
+                    <p>Compilação local de logs para estruturação de relatórios e preservação de cadeia de custódia.</p>
+                </div>
+
+                <div class="terminal-box">
+                    <form id="evidence-form">
+                        <div class="terminal-row">
+                            <label>> URL OU IDENTIFICADOR DO AGRESSOR / PLATAFORMA:</label>
+                            <input type="text" id="ev-target" class="terminal-field" placeholder="Ex: https://platform.net/u/id_suspect" required>
+                        </div>
+                        <div class="terminal-row">
+                            <label>> VETOR DE INCIDÊNCIA IDENTIFICADO:</label>
+                            <select id="ev-vector" class="terminal-field" style="background: #020205;">
+                                <option value="Cyberbullying / Linchamento Virtual">Cyberbullying / Linchamento Virtual</option>
+                                <option value="Invasão de Privacidade / Doxxing">Invasão de Privacidade / Doxxing</option>
+                                <option value="Disseminação de Conteúdo Falso Autoral">Disseminação de Conteúdo Falso Autoral</option>
+                            </select>
+                        </div>
+                        <div class="terminal-row">
+                            <label>> CORPO DA EVIDÊNCIA / TRANSCRIÇÃO TEXTUAL COMPLETA:</label>
+                            <textarea id="ev-body" class="terminal-field" rows="5" placeholder="Insira o texto na íntegra das agressões ou ameaças..." required></textarea>
+                        </div>
+                        <button type="submit" class="terminal-btn">Registrar Dados na Sandbox</button>
+                    </form>
+
+                    <div class="log-stream" id="log-stream-area" style="display: none;">
+                        <h3 style="margin-bottom: 20px;">> CENTRAL DE LOGS DE EVIDÊNCIAS INTEGRADOS:</h3>
+                        <div id="logs-anchor"></div>
+                        <br>
+                        <button class="terminal-btn" onclick="wipeLocalLogs()" style="border-color: var(--neon-pink); color: var(--neon-pink); font-size: 0.8rem; padding: 6px 12px;">Limpar Cache de Provas</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- RELÓGIO DE SISTEMA ---
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').innerText = now.toLocaleTimeString() + " // " + now.toLocaleDateString();
+        }
+        setInterval(updateClock, 1000);
+
+        // --- MOTOR DE NAVEGAÇÃO INTERNA ---
+        function navigate(targetId) {
+            document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.viewport-section').forEach(view => view.classList.remove('active'));
+
+            const targetBtn = Array.from(document.querySelectorAll('.menu-btn')).find(btn => btn.getAttribute('onclick').includes(targetId));
+            if(targetBtn) targetBtn.classList.add('active');
+
+            document.getElementById(targetId).classList.add('active');
+        }
+
+        // --- BANCO DE DADOS E LÓGICA DO SIMULADOR (QUIZ) ---
+        const simulationNodes = [
+            {
+                text: "CENÁRIO CRÍTICO ALFA: Você presencia um grupo de usuários coordenando comentários depreciativos na foto de perfil de um colega seu, utilizando termos racistas e homofóbicos mascarados por gírias de rede. Qual o protocolo padrão de resposta?",
+                choices: [
+                    { text: "Ignorar o evento, visto que canais de comentários não possuem relevância jurídica no mundo real.", correct: false, diag: "DIAGNÓSTICO: ERRO GRAVE. Interações virtuais geram responsabilidades civis e criminais. O silêncio valida o agressor." },
+                    { text: "Capturar as telas documentando horários, IDs únicos das contas e registrar denúncia interna na plataforma e em órgãos policiais competentes.", correct: true, diag: "DIAGNÓSTICO: PROTOCOLO CORRETO. A coleta de evidências brutas protege a cadeia de custódia do crime digital." },
+                    { text: "Revidar os ataques xingando os agressores no mesmo nível com contas falsas para defender seu colega.", correct: false, diag: "DIAGNÓSTICO: FALHA DE DIRETRIZ. Responder a ataques cibernéticos usando os mesmos métodos criminosos expõe você a retaliações e processos por crimes de honra." }
+                ]
+            },
+            {
+                text: "CENÁRIO CRÍTICO BETA: Um bot anônimo em um app de conversas envia para você um link contendo fotos íntimas vazadas supostamente de uma pessoa da sua instituição de ensino. Qual a conduta tática correta?",
+                choices: [
+                    { text: "Deletar a mensagem imediatamente, alertar o administrador do grupo sobre o vazamento e prestar suporte confidencial à vítima, sem jamais repassar a mídia.", correct: true, diag: "DIAGNÓSTICO: EXCELENTE. O repasse de conteúdo íntimo não consentido configura crime gravíssimo. Interromper o vetor de transmissão protege o alvo." },
+                    { text: "Baixar o arquivo para conferir a veracidade antes de tomar qualquer atitude drástica.", correct: false, diag: "DIAGNÓSTICO: FALHA TÁTICA. O download ou arquivamento de mídias obtidas por meios ilícitos ou abusivos compromete sua integridade legal." }
+                ]
+            }
+        ];
+
+        let currentSimIndex = 0;
+
+        function runSimulation() {
+            const node = simulationNodes[currentSimIndex];
+            document.getElementById('sim-text-display').innerText = node.text;
+            
+            const optionsAnchor = document.getElementById('sim-options-display');
+            optionsAnchor.innerHTML = '';
+            
+            const diagBox = document.getElementById('sim-diagnostic');
+            diagBox.style.display = 'none';
+            document.getElementById('next-sim-btn').style.display = 'none';
+
+            node.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.classList.add('choice-row');
+                btn.innerText = choice.text;
+                btn.onclick = () => judgeChoice(choice);
+                optionsAnchor.appendChild(btn);
+            });
+        }
+
+        function judgeChoice(choice) {
+            const diagBox = document.getElementById('sim-diagnostic');
+            diagBox.style.display = 'block';
+            diagBox.innerText = choice.diag;
+            
+            if(choice.correct) {
+                diagBox.style.background = "rgba(57, 255, 20, 0.1)";
+                diagBox.style.border = "1px solid var(--matrix-green)";
+                diagBox.style.color = "var(--matrix-green)";
+            } else {
+                diagBox.style.background = "rgba(255, 0, 127, 0.1)";
+                diagBox.style.border = "1px solid var(--neon-pink)";
+                diagBox.style.color = "var(--neon-pink)";
+            }
+            document.getElementById('next-sim-btn').style.display = 'inline-block';
+        }
+
+        function advanceSim() {
+            currentSimIndex++;
+            if(currentSimIndex >= simulationNodes.length) currentSimIndex = 0;
+            runSimulation();
+        }
+
+        // --- MOTOR DE LOGS E EVIDÊNCIAS ---
+        const evForm = document.getElementById('evidence-form');
+        const logStreamBox = document.getElementById('log-stream-area');
+        const logsAnchor = document.getElementById('logs-anchor');
+
+        evForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const target = document.getElementById('ev-target').value;
+            const vector = document.getElementById('ev-vector').value;
+            const body = document.getElementById('ev-body').value;
+            const timestamp = new Date().toLocaleString();
+
+            const logPayload = { target, vector, body, timestamp };
+
+            let currentStorage = JSON.parse(localStorage.getItem('metaNetLogsV5')) || [];
+            currentStorage.push(logPayload);
+            localStorage.setItem('metaNetLogsV5', JSON.stringify(currentStorage));
+
+            evForm.reset();
+            renderSystemLogs();
+        });
+
+        function renderSystemLogs() {
+            let currentStorage = JSON.parse(localStorage.getItem('metaNetLogsV5')) || [];
+            if(currentStorage.length > 0) {
+                logStreamBox.style.display = 'block';
+                logsAnchor.innerHTML = '';
+                currentStorage.reverse().forEach((log, index) => {
+                    logsAnchor.innerHTML += `
+                        <div style="background: rgba(255,255,255,0.01); border: 1px dashed rgba(57, 255, 20, 0.3); padding: 20px; margin-bottom: 15px; border-radius: 4px;">
+                            <span style="color: var(--neon-pink)">[LOG_ENTRY #${currentStorage.length - index}]</span> - <span style="color: var(--text-muted)">${log.timestamp}</span><br>
+                            <strong>ALVO/IP/REDE:</strong> <span style="color: var(--neon-blue)">${log.target}</span><br>
+                            <strong>CLASSIFICAÇÃO:</strong> ${log.vector}<br>
+                            <strong>EVIDÊNCIA COLETADA:</strong> <br><span style="color: #fff; font-family: sans-serif; display:block; margin-top:5px; background:#000; padding:10px; border-left: 2px solid var(--matrix-green)">"${log.body}"</span>
+                        </div>
+                    `;
+                });
+            } else {
+                logStreamBox.style.display = 'none';
+            }
+        }
+
+        function wipeLocalLogs() {
+            if(confirm("Deseja expurgar permanentemente os metadados e provas contidos nesta sandbox local?")) {
+                localStorage.removeItem('metaNetLogsV5');
+                renderSystemLogs();
+            }
+        }
+
+        // DISPARO DE STARTUP
+        window.onload = function() {
+            updateClock();
+            runSimulation();
+            renderSystemLogs();
+        }
+    </script>
+</body>
+</html>
